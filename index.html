@@ -141,6 +141,7 @@ details ul{margin:0 0 10px;padding-left:18px;font-size:14px;color:#d8e6dc}
           <button class="sec grow" id="bSolo">Solo gegen Bots</button>
         </div>
         <div id="netst"></div>
+        <p class="note" id="webNote" hidden>Mit Freunden ohne Anmeldung spielen: <a href="https://breadbad801.github.io/zelk/" style="color:var(--acc)">breadbad801.github.io/zelk</a></p>
         <details>
           <summary>So geht's</summary>
           <ul>
@@ -646,7 +647,7 @@ function loadPeer(){const srcs=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.
   return new Promise((res,rej)=>{if(window.Peer)return res();let k=0;const next=()=>{if(k>=srcs.length)return rej(new Error('Netzwerk-Bibliothek konnte nicht geladen werden. Internet prüfen.'));const s=document.createElement('script');s.src=srcs[k++];s.onload=()=>res();s.onerror=()=>{s.remove();next()};document.head.appendChild(s)};next()})}
 const Net={kind:null,room:null,rm:null,peer:null,conns:new Map(),conn:null,inp:new Map(),unsub:null,wd:0,hostSeen:0,
   async ready(){if(this.kind)return;
-    if(inClaude){netst('Verbinde mit dem Multiplayer-Raum …');const r=await Promise.race([roomP,sleep(65000).then(()=>null)]);if(!r)throw new Error('Multiplayer ist hier nicht verfügbar. Mitspieler müssen angemeldet und zum Artefakt eingeladen sein. Solo geht immer!');this.room=r;this.kind='room'}
+    if(inClaude){netst('Verbinde mit dem Multiplayer-Raum …');const r=await Promise.race([roomP,sleep(65000).then(()=>null)]);if(!r)throw new Error('Multiplayer geht hier nur mit eingeladenen Claude-Nutzern. Ohne Anmeldung: Web-Version unten öffnen.');this.room=r;this.kind='room'}
     else{netst('Lade Netzwerk …');await loadPeer();this.kind='peer'}},
   async host(code){
     if(this.kind==='room'){const rm=await this.room.join('cb-'+code.toLowerCase());this.rm=rm;await sleep(700);
@@ -670,6 +671,7 @@ const Net={kind:null,room:null,rm:null,peer:null,conns:new Map(),conn:null,inp:n
   inputs(){if(this.kind==='room'&&this.rm){const m=new Map();for(const p of this.rm.peers()){if(p.sameTab||!p.presence||p.presence.r!=='p')continue;m.set(p.peer,p.presence)}return m}return this.inp},
   leave(){clearInterval(this.wd);try{this.unsub&&this.unsub()}catch(e){}this.unsub=null;if(this.rm){this.rm.leave().catch(()=>{});this.rm=null}
     if(this.peer){try{this.peer.destroy()}catch(e){}this.peer=null}this.conns.clear();this.inp.clear();this.conn=null}};
+if(inClaude)$('webNote').hidden=false;
 if(roomP)roomP.then(r=>{if(!r&&!role)netst('')});
 
 function sendInput(){if(role==='client')Net.input({r:'p',n:me.n,c:me.c,pc:me.pc,d:local.d,a:local.a})}
